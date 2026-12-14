@@ -266,10 +266,9 @@ export class Browser extends EventEmitter<BrowserEvents> {
               })
               .forEach((rr: ServiceRecord) => {
                 if (rr.type === 'SRV') {
-                  var parts = rr.name.split('.')
-                  var name = parts[0]
-                  var types = ServiceToType(parts.slice(1, -1).join('.'))
-                  service.name = name
+                  const parts = rr.name.replace(/\.$/, '').split('.')
+                  const types = ServiceToType(parts.slice(-3, -1).join('.'))
+                  service.name = parts.slice(0, -3).join('.')
                   service.fqdn = rr.name
                   service.host = rr.data.target
                   service.referer = referer
