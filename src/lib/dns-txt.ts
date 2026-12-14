@@ -27,17 +27,11 @@ export class DnsTxt {
      * @returns 
      */
     public decode(buffer: Buffer): KeyValue {
-        var data: KeyValue = {}
-        // Format buffer to KeyValue
-        try {
-            let format  : string        = buffer.toString()
-            let parts   : Array<any>    = format.split(/=(.+)/)
-            let key     : string        = parts[0]
-            let value   : any           = parts[1]
-            data[key] = value
-        } catch(_) {}
-        // Return data a KeyValue
-        return data
+        const text = buffer.toString()
+        const separator = text.indexOf('=')
+        const key = separator < 0 ? text : text.slice(0, separator)
+        if (!key) return {}
+        return { [key]: separator < 0 ? true : text.slice(separator + 1) }
     }
 
     /**
@@ -46,16 +40,14 @@ export class DnsTxt {
      * @returns 
      */
     public decodeAll(buffer: Array<Buffer>) {
-        return buffer
-        .filter(i => i.length > 1)
-        .map(i => this.decode(i))
-        .reduce((prev, curr) => {
-            var obj         = prev
-            let [key]       = Object.keys(curr)
-            let [value]     = Object.values(curr)
-            obj[key]        = value
-            return obj
-        }, {})
+        const entries = new Map<string, [string, string | boolean]>()
+        for (const item of buffer) {
+            const [entry] = Object.entries(this.decode(item))
+            if (!entry) continue
+            const key = entry[0].toLowerCase()
+            if (!entries.has(key)) entries.set(key, entry)
+        }
+        return Object.fromEntries(entries.values())
     }
 
 }
